@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161417">
+  <meta name="description" content="Пиксель-синт 2.0 — четырёхканальный веб-синтезатор и секвенсор.">
+  <title>Пиксель-синт 2.0 · Ночной маршрут</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/score.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/screen.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span> PIXEL AUDIO SYSTEM</div>
+      <span class="power" id="power"><i></i><span id="status">ОЖИДАНИЕ</span></span>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">ПИКСЕЛЬ<span>-</span>СИНТ<span class="version">2.0</span></h1>
+        <p>«Ночной маршрут» <span aria-hidden="true">/</span> 4 голоса · ре минор</p>
+      </section>
+      <div class="deck">
+        <section class="monitor" aria-label="Экран композиции">
+          <div class="crt">
+            <canvas id="world" width="360" height="133" aria-hidden="true"></canvas>
+            <div class="screen-top"><span id="scene-index">01 / 05</span><span id="screen-mode">AUTO</span></div>
+            <div class="screen-bottom">
+              <div><p id="scene-title">Запуск</p><p id="scene-description">Первые огни ночного города</p></div>
+              <span id="bar-label">ТАКТ 01 / 04</span>
+            </div>
+          </div>
+          <div class="transport">
+            <button type="button" class="play" id="play"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Пуск</span></button>
+            <button type="button" id="stop" class="square" title="Остановить и вернуться к началу" aria-label="Стоп">■</button>
+            <label class="tempo"><input id="tempo" type="number" min="60" max="170" value="106" aria-label="Темп в ударах в минуту"><span>BPM</span></label>
+            <div class="meter" aria-hidden="true" id="meter"></div>
+          </div>
+        </section>
+        <section class="arrangement" aria-labelledby="arrangement-title">
+          <div class="panel-heading">
+            <h2 id="arrangement-title">Композиция</h2>
+            <button type="button" id="auto" class="mode" aria-label="Автопереход между частями" aria-pressed="true" title="Автопереход между частями">AUTO</button>
+          </div>
+          <div id="sections" class="sections"></div>
+          <div class="arrangement-footer"><span id="form-status">Автопереход включён</span><span id="form-length">16 тактов</span></div>
+        </section>
+      </div>
+      <section class="sequencer" aria-labelledby="sequencer-title">
+        <div class="panel-heading seq-heading">
+          <div><h2 id="sequencer-title">Секвенсор</h2><p class="panel-detail" id="pattern-title">Запуск · 16 шагов</p></div>
+          <div class="seq-actions">
+            <button type="button" id="random" title="Изменить рисунок выбранного голоса">⤨ Рандом</button>
+            <button type="button" id="reset" title="Вернуть исходный рисунок выбранного голоса">↺ Сброс</button>
+          </div>
+        </div>
+        <div class="scroll-grid" tabindex="0" role="region" aria-label="Сетка секвенсора">
+          <div id="grid" class="step-grid"></div>
+        </div>
+        <div class="editor">
+          <div>
+            <label for="note">Нота шага</label>
+            <select id="note"></select>
+            <span id="edit-target" class="panel-detail"></span>
+          </div>
+          <button type="button" id="glide" class="mode" aria-pressed="true" title="Плавные переходы фильтров между частями">Изинг</button>
+        </div>
+      </section>
+      <footer class="shortcut">
+        <span><kbd>Пробел</kbd> Пуск / пауза</span>
+        <span><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> Играть выбранным голосом</span>
+        <span><kbd>Shift</kbd> + клик по шагу · выбрать для правки</span>
+      </footer>
+      <p class="sr-only" id="notice" role="status"></p>
+    </main>
+  </div>
+</body>
+</html>
