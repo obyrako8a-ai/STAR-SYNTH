@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'rea
 import { choices, display, form, originalPattern, voices } from './score.js';
 import { createScreen } from './screen.js';
 import { Transport } from './transport.js';
+import { Starfield } from './Starfield.jsx';
 
 const steps = Array.from({ length: 16 }, (_, index) => index);
 const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'];
@@ -10,22 +11,24 @@ const barCount = new Intl.PluralRules('ru');
 const formatBars = count => count + ' ' + ({ one: 'такт', few: 'такта' }[barCount.select(count)] ?? 'тактов');
 const totalBars = form.reduce((total, section) => total + section.bars, 0);
 
-function CityDisplay({ transport, view }) {
+function PlanetDisplay({ transport, view }) {
   const canvas = useRef(null);
   const scene = form[view.section];
 
   useEffect(() => {
-    transport.drawScreen = createScreen(canvas.current);
-    transport.drawScreen(transport.getSnapshot().section, transport.sceneTime);
+    const render = createScreen(canvas.current);
+    const start = performance.now();
+    transport.drawScreen = section => render(section, (performance.now() - start) / 1000);
+    transport.drawScreen(transport.getSnapshot().section);
     return () => { transport.drawScreen = null; };
   }, [transport]);
 
   return (
-    <div className="crt">
-      <canvas ref={canvas} id="world" width="360" height="133" aria-hidden="true" />
+    <div className="planet-stage">
+      <canvas ref={canvas} id="world" width="320" height="138" aria-hidden="true" />
       <div className="screen-bottom">
-        <p id="scene-title">{scene.name}</p>
-        <span id="bar-label">ТАКТ {number(view.bar + 1)} / {number(scene.bars)}</span>
+        <p id="scene-title" data-star-surface>{scene.name}</p>
+        <span id="bar-label" data-star-surface>ТАКТ {number(view.bar + 1)} / {number(scene.bars)}</span>
       </div>
     </div>
   );
@@ -46,7 +49,7 @@ function TransportControls({ transport, view }) {
   }
 
   return (
-    <div className="transport">
+    <div className="transport" data-star-surface>
       <button type="button" className="play" id="play" onClick={transport.togglePlay}>
         <span id="play-icon" aria-hidden="true">{view.playing ? 'Ⅱ' : '▶'}</span>
         <span id="play-label">{view.playing ? 'Пауза' : 'Пуск'}</span>
@@ -68,7 +71,7 @@ function Arrangement({ transport, view }) {
   if (view.pending !== null) status = 'Со следующего такта · ' + form[view.pending].name;
 
   return (
-    <section className="arrangement" aria-labelledby="arrangement-title">
+    <section className="arrangement" data-star-surface aria-labelledby="arrangement-title">
       <div className="panel-heading">
         <h2 id="arrangement-title">Композиция</h2>
         <button type="button" id="auto" className="mode" aria-label="Автопереход между частями" aria-pressed={view.auto}
@@ -94,10 +97,10 @@ function VoiceRow({ voice, index, notes, mixer, selection, view, setMix, selectV
   const selected = index === selection.voice;
   return (
     <>
-      <div className={'lane' + (selected ? ' selected' : '')} style={{ '--voice': voice.color }}>
+      <div className={'lane' + (selected ? ' selected' : '')}>
         <button type="button" className="voice-select" aria-label={'Выбрать голос «' + voice.name + '»'} aria-pressed={selected}
           title={'Играть голосом «' + voice.name + '»'} onClick={() => selectVoice(index)}>
-          {voice.shape}<span className="voice-name">{voice.name}</span>
+          {voice.name}
         </button>
         <input type="range" min="0" max="100" value={Math.round(mixer.gain * 100)}
           title={voice.detail + ' · панорама ' + Math.round(voice.pan * 100)} aria-label={'Громкость голоса «' + voice.name + '»'}
@@ -113,7 +116,7 @@ function VoiceRow({ voice, index, notes, mixer, selection, view, setMix, selectV
         ].filter(Boolean).join(' ');
         const glyph = index === 3 ? ['●', '◆', '×'][choices(index).indexOf(note)] : note?.replace('b', '♭');
         return (
-          <button key={step} type="button" className={className} style={{ '--voice': voice.color }}
+          <button key={step} type="button" className={className}
             title={label} aria-label={label} aria-pressed={Boolean(note)}
             onClick={event => selectCell(index, step, event.shiftKey)}>{glyph ?? '·'}</button>
         );
@@ -166,7 +169,7 @@ function Sequencer({ patterns, mixer, selection, view, setPattern, setMix, setSe
   }
 
   return (
-    <section className="sequencer" aria-labelledby="sequencer-title">
+    <section className="sequencer" data-star-surface aria-labelledby="sequencer-title">
       <div className="panel-heading seq-heading">
         <h2 id="sequencer-title">Секвенсор</h2>
         <div className="seq-actions">
@@ -243,28 +246,31 @@ export function App() {
   }
 
   return (
-    <div className="shell">
-      <main>
-        <section className="intro" aria-labelledby="title">
-          <h1 id="title">ПИКСЕЛЬ<span>-</span>СИНТ<span className="version">2.0</span></h1>
-          <p>«Ночной маршрут» <span aria-hidden="true">/</span> 4 голоса · ре минор</p>
-        </section>
-        <div className="deck">
-          <section className="monitor" aria-label="Экран композиции">
-            <CityDisplay transport={transport} view={view} />
-            <TransportControls transport={transport} view={view} />
+    <>
+      <Starfield />
+      <div className="shell">
+        <main>
+          <section className="intro" aria-labelledby="title">
+            <h1 id="title" data-star-surface>STAR<span>-</span>SYNTH<span className="version">2.0</span></h1>
+            <p data-star-surface>«Ночной маршрут» <span aria-hidden="true">/</span> 4 голоса · ре минор</p>
           </section>
-          <Arrangement transport={transport} view={view} />
-        </div>
-        <Sequencer patterns={patterns} mixer={mixer} selection={selection} view={view}
-          setPattern={setPattern} setMix={setMix} setSelection={setSelection} setNotice={setNotice} />
-        <footer className="shortcut">
-          <span>{['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'].map(key => (
-            <Fragment key={key}><kbd>{key}</kbd>{' '}</Fragment>
-          ))}Играть выбранным голосом</span>
-        </footer>
-        <p className="sr-only" id="notice" role="status">{view.error || notice}</p>
-      </main>
-    </div>
+          <div className="deck">
+            <section className="monitor" aria-label="Планета текущей композиции">
+              <PlanetDisplay transport={transport} view={view} />
+              <TransportControls transport={transport} view={view} />
+            </section>
+            <Arrangement transport={transport} view={view} />
+          </div>
+          <Sequencer patterns={patterns} mixer={mixer} selection={selection} view={view}
+            setPattern={setPattern} setMix={setMix} setSelection={setSelection} setNotice={setNotice} />
+          <footer className="shortcut" data-star-surface>
+            <span>{['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'].map(key => (
+              <Fragment key={key}><kbd>{key}</kbd>{' '}</Fragment>
+            ))}Играть выбранным голосом</span>
+          </footer>
+          <p className="sr-only" id="notice" role="status">{view.error || notice}</p>
+        </main>
+      </div>
+    </>
   );
 }
