@@ -23,12 +23,8 @@ function CityDisplay({ transport, view }) {
   return (
     <div className="crt">
       <canvas ref={canvas} id="world" width="360" height="133" aria-hidden="true" />
-      <div className="screen-top">
-        <span id="scene-index">{number(view.section + 1)} / {number(form.length)}</span>
-        <span id="screen-mode">{view.auto ? 'AUTO' : 'LOOP'}</span>
-      </div>
       <div className="screen-bottom">
-        <div><p id="scene-title">{scene.name}</p><p id="scene-description">{scene.caption}</p></div>
+        <p id="scene-title">{scene.name}</p>
         <span id="bar-label">ТАКТ {number(view.bar + 1)} / {number(scene.bars)}</span>
       </div>
     </div>
@@ -126,7 +122,7 @@ function VoiceRow({ voice, index, notes, mixer, selection, view, setMix, selectV
   );
 }
 
-function Sequencer({ patterns, mixer, selection, view, transport, setPattern, setMix, setSelection, setNotice }) {
+function Sequencer({ patterns, mixer, selection, view, setPattern, setMix, setSelection, setNotice }) {
   const { voice, step } = selection;
   const pattern = patterns[view.section];
   const options = choices(voice);
@@ -172,10 +168,7 @@ function Sequencer({ patterns, mixer, selection, view, transport, setPattern, se
   return (
     <section className="sequencer" aria-labelledby="sequencer-title">
       <div className="panel-heading seq-heading">
-        <div>
-          <h2 id="sequencer-title">Секвенсор</h2>
-          <p className="panel-detail" id="pattern-title">{form[view.section].name} · 16 шагов</p>
-        </div>
+        <h2 id="sequencer-title">Секвенсор</h2>
         <div className="seq-actions">
           <button type="button" id="random" title="Изменить рисунок выбранного голоса" onClick={randomize}>⤨ Рандом</button>
           <button type="button" id="reset" title="Вернуть исходный рисунок выбранного голоса" onClick={reset}>↺ Сброс</button>
@@ -183,7 +176,6 @@ function Sequencer({ patterns, mixer, selection, view, transport, setPattern, se
       </div>
       <div className="scroll-grid" tabIndex={0} role="region" aria-label="Сетка секвенсора">
         <div id="grid" className="step-grid">
-          <span className="grid-label">ГОЛОС / УРОВЕНЬ</span>
           {steps.map(index => <span className={'step-number' + (index % 4 === 0 ? ' downbeat' : '')} key={index}>{number(index + 1)}</span>)}
           {voices.map((instrument, index) => (
             <VoiceRow key={instrument.id} voice={instrument} index={index} notes={pattern[index]} mixer={mixer[index]}
@@ -193,16 +185,11 @@ function Sequencer({ patterns, mixer, selection, view, transport, setPattern, se
         </div>
       </div>
       <div className="editor">
-        <div>
-          <label htmlFor="note">Нота шага</label>
-          <select id="note" value={pattern[voice][step] ?? ''} onChange={chooseNote}>
-            <option value="">Пауза</option>
-            {options.map(note => <option value={note} key={note}>{display(note)}</option>)}
-          </select>
-          <span id="edit-target" className="panel-detail">{voices[voice].name} · шаг {step + 1}</span>
-        </div>
-        <button type="button" id="glide" className="mode" aria-pressed={view.easing} title="Плавные переходы фильтров между частями"
-          onClick={() => transport.update({ easing: !view.easing })}>Изинг</button>
+        <label htmlFor="note">Нота шага</label>
+        <select id="note" value={pattern[voice][step] ?? ''} onChange={chooseNote}>
+          <option value="">Пауза</option>
+          {options.map(note => <option value={note} key={note}>{display(note)}</option>)}
+        </select>
       </div>
     </section>
   );
@@ -257,10 +244,6 @@ export function App() {
 
   return (
     <div className="shell">
-      <header className="masthead">
-        <div className="brand"><span className="brand-icon" aria-hidden="true">▦</span> PIXEL AUDIO SYSTEM</div>
-        <span className={'power' + (view.playing ? ' on' : '')} id="power"><i /><span id="status">{view.status}</span></span>
-      </header>
       <main>
         <section className="intro" aria-labelledby="title">
           <h1 id="title">ПИКСЕЛЬ<span>-</span>СИНТ<span className="version">2.0</span></h1>
@@ -273,14 +256,12 @@ export function App() {
           </section>
           <Arrangement transport={transport} view={view} />
         </div>
-        <Sequencer patterns={patterns} mixer={mixer} selection={selection} view={view} transport={transport}
+        <Sequencer patterns={patterns} mixer={mixer} selection={selection} view={view}
           setPattern={setPattern} setMix={setMix} setSelection={setSelection} setNotice={setNotice} />
         <footer className="shortcut">
-          <span><kbd>Пробел</kbd> Пуск / пауза</span>
           <span>{['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'].map(key => (
             <Fragment key={key}><kbd>{key}</kbd>{' '}</Fragment>
           ))}Играть выбранным голосом</span>
-          <span><kbd>Shift</kbd> + клик по шагу · выбрать для правки</span>
         </footer>
         <p className="sr-only" id="notice" role="status">{view.error || notice}</p>
       </main>
