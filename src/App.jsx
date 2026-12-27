@@ -11,6 +11,19 @@ const barCount = new Intl.PluralRules('ru');
 const formatBars = count => count + ' ' + ({ one: 'такт', few: 'такта' }[barCount.select(count)] ?? 'тактов');
 const totalBars = form.reduce((total, section) => total + section.bars, 0);
 
+const solarPlanets = [
+  { name: 'Меркурий', orbit: 30, size: 6, angle: 0.5 },
+  { name: 'Венера',   orbit: 44, size: 8, angle: 2.2 },
+  { name: 'Земля',    orbit: 58, size: 8, angle: 3.5, inactive: true },
+  { name: 'Марс',     orbit: 72, size: 7, angle: 5.1 },
+  { name: 'Юпитер',   orbit: 98, size: 15, angle: 1.3 },
+  { name: 'Сатурн',   orbit: 122, size: 13, angle: 4.3 },
+  { name: 'Уран',     orbit: 142, size: 10, angle: 0.9, inactive: true },
+  { name: 'Нептун',   orbit: 160, size: 10, angle: 2.9, inactive: true },
+];
+
+const activeOrder = form.map(section => section.name);
+
 function PlanetDisplay({ transport, view }) {
   const canvas = useRef(null);
   const scene = form[view.section];
@@ -31,6 +44,103 @@ function PlanetDisplay({ transport, view }) {
         <span id="bar-label" data-star-surface>ТАКТ {number(view.bar + 1)} / {number(scene.bars)}</span>
       </div>
     </div>
+  );
+}
+
+function SolarMap({ transport, view }) {
+  const cx = 180;
+  const cy = 110;
+
+  return (
+    <div className="solar-map">
+      <svg viewBox="0 0 360 220" role="group" aria-label="Карта солнечной системы">
+        <defs>
+          <radialGradient id="sun-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#8a8a8a" />
+            <stop offset="55%" stopColor="#5e5e5e" />
+            <stop offset="100%" stopColor="#3a3a3a" />
+          </radialGradient>
+          <radialGradient id="planet-shade" cx="35%" cy="30%" r="78%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+            <stop offset="42%" stopColor="#ffffff" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.62" />
+          </radialGradient>
+          <radialGradient id="planet-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+            <stop offset="45%" stopColor="#ffffff" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {solarPlanets.map(p => (
+          <ellipse key={'o' + p.name} cx={cx} cy={cy} rx={p.orbit} ry={p.orbit * 0.58}
+            fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="0.7" />
+        ))}
+
+        <circle cx={cx} cy={cy} r="14" fill="url(#sun-core)" />
+
+        {solarPlanets.map(p => {
+          const x = cx + Math.cos(p.angle) * p.orbit;
+          const y = cy + Math.sin(p.angle) * p.orbit * 0.58;
+          const order = activeOrder.indexOf(p.name);
+          const active = order >= 0 && !p.inactive;
+          const isCurrent = active && order === view.section;
+          const isPending = active && order === view.pending;
+
+          return (
+            <g key={p.name}
+              className={['solar-planet', active && 'active', isCurrent && 'current', isPending && 'pending'].filter(Boolean).join(' ')}
+              transform={`translate(${x} ${y})`}
+              onClick={active ? () => transport.selectSection(order) : undefined}
+              role={active ? 'button' : undefined}
+              tabIndex={active ? 0 : -1}
+              aria-label={active ? 'Композиция ' + p.name : p.name + ' (неактивна)'}
+              aria-pressed={active ? isCurrent : undefined}
+              onKeyDown={active ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); transport.selectSection(order); } } : undefined}
+            >
+              {(isCurrent || isPending) && (
+                <circle className="solar-halo" r={p.size * 2.6} fill="url(#planet-glow)" />
+              )}
+              <g className="solar-body" style={{ '--order': order }}>
+                <g className="solar-scale">
+                  <circle r={p.size} fill="#000000" />
+                  <circle r={p.size - 0.8} fill="#ffffff" opacity={active ? 1 : 0.28} />
+                  <circle r={p.size - 0.8} fill="url(#planet-shade)" opacity={active ? 0.85 : 0.2} />
+                  {p.name === 'Сатурн' && (
+                    <ellipse rx={p.size * 1.8} ry={p.size * 0.48} fill="none"
+                      stroke="#ffffff" strokeWidth="1.2" opacity={active ? 0.9 : 0.25}
+                      transform="rotate(-22)" />
+                  )}
+                </g>
+                {active && (
+                  <text y={p.size + 11} textAnchor="middle" className="solar-label">{p.name}</text>
+                )}
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+function Arrangement({ transport, view }) {
+  let status = view.auto ? 'Автопереход включён' : 'Повтор текущей части';
+  if (view.pending !== null) status = 'Со следующего такта · ' + form[view.pending].name;
+
+  return (
+    <section className="arrangement" aria-labelledby="arrangement-title">
+      <div className="panel-heading">
+        <h2 id="arrangement-title">Композиция · {form[view.section].name}</h2>
+        <button type="button" id="auto" className="mode" aria-label="Автопереход между частями" aria-pressed={view.auto}
+          title="Автопереход между частями" onClick={() => transport.update({ auto: !view.auto })}>AUTO</button>
+      </div>
+      <SolarMap transport={transport} view={view} />
+      <div className="arrangement-footer">
+        <span id="form-status">{status}</span>
+        <span id="form-length">{formatBars(view.auto ? totalBars : form[view.section].bars)}</span>
+      </div>
+    </section>
   );
 }
 
@@ -66,80 +176,10 @@ function TransportControls({ transport, view }) {
   );
 }
 
-function Arrangement({ transport, view }) {
-  let status = view.auto ? 'Автопереход включён' : 'Повтор текущей части';
-  if (view.pending !== null) status = 'Со следующего такта · ' + form[view.pending].name;
-
-  return (
-    <section className="arrangement" data-star-surface aria-labelledby="arrangement-title">
-      <div className="panel-heading">
-        <h2 id="arrangement-title">Композиция</h2>
-        <button type="button" id="auto" className="mode" aria-label="Автопереход между частями" aria-pressed={view.auto}
-          title="Автопереход между частями" onClick={() => transport.update({ auto: !view.auto })}>AUTO</button>
-      </div>
-      <div id="sections" className="sections">
-        {form.map(({ name, bars }, index) => (
-          <button type="button" className={['section-button', index === view.section && 'current', index === view.pending && 'pending'].filter(Boolean).join(' ')}
-            key={name} onClick={() => transport.selectSection(index)} aria-current={index === view.section ? 'step' : undefined}>
-            <span className="section-order">{number(index + 1)}</span><strong>{name}</strong><span className="section-length">{formatBars(bars)}</span>
-          </button>
-        ))}
-      </div>
-      <div className="arrangement-footer">
-        <span id="form-status">{status}</span>
-        <span id="form-length">{formatBars(view.auto ? totalBars : form[view.section].bars)}</span>
-      </div>
-    </section>
-  );
-}
-
-function VoiceRow({ voice, index, notes, mixer, selection, view, setMix, selectVoice, selectCell }) {
-  const selected = index === selection.voice;
-  return (
-    <>
-      <div className={'lane' + (selected ? ' selected' : '')}>
-        <button type="button" className="voice-select" aria-label={'Выбрать голос «' + voice.name + '»'} aria-pressed={selected}
-          title={'Играть голосом «' + voice.name + '»'} onClick={() => selectVoice(index)}>
-          {voice.name}
-        </button>
-        <input type="range" min="0" max="100" value={Math.round(mixer.gain * 100)}
-          title={voice.detail + ' · панорама ' + Math.round(voice.pan * 100)} aria-label={'Громкость голоса «' + voice.name + '»'}
-          onChange={event => setMix(index, { gain: Number(event.currentTarget.value) / 100 })} />
-        <button type="button" className="mute" aria-label={'Заглушить голос «' + voice.name + '»'} aria-pressed={mixer.muted}
-          onClick={() => setMix(index, { muted: !mixer.muted })}>M</button>
-      </div>
-      {notes.map((note, step) => {
-        const label = voice.name + ', шаг ' + (step + 1) + ', ' + (note ? display(note) : 'пауза');
-        const className = [
-          'cell', step % 4 === 0 && 'group-start', note && 'active',
-          selected && selection.step === step && 'selected', view.playing && view.step === step && 'cursor',
-        ].filter(Boolean).join(' ');
-        const glyph = index === 3 ? ['●', '◆', '×'][choices(index).indexOf(note)] : note?.replace('b', '♭');
-        return (
-          <button key={step} type="button" className={className}
-            title={label} aria-label={label} aria-pressed={Boolean(note)}
-            onClick={event => selectCell(index, step, event.shiftKey)}>{glyph ?? '·'}</button>
-        );
-      })}
-    </>
-  );
-}
-
-function Sequencer({ patterns, mixer, selection, view, setPattern, setMix, setSelection, setNotice }) {
+function VoiceBar({ patterns, selection, setSelection, setPattern, view, setNotice }) {
   const { voice, step } = selection;
   const pattern = patterns[view.section];
   const options = choices(voice);
-
-  function chooseCell(index, position, selectOnly) {
-    const notes = pattern[index];
-    if (!selectOnly) {
-      const current = notes[position];
-      const available = choices(index);
-      const starter = index === 3 && position % 4 !== 0 ? available[2] : available[0];
-      setPattern(view.section, index, notes.map((note, i) => i === position ? (current ? null : starter) : note));
-    }
-    setSelection({ voice: index, step: position });
-  }
 
   function chooseNote(event) {
     const value = event.currentTarget.value || null;
@@ -169,30 +209,27 @@ function Sequencer({ patterns, mixer, selection, view, setPattern, setMix, setSe
   }
 
   return (
-    <section className="sequencer" data-star-surface aria-labelledby="sequencer-title">
-      <div className="panel-heading seq-heading">
-        <h2 id="sequencer-title">Секвенсор</h2>
-        <div className="seq-actions">
-          <button type="button" id="random" title="Изменить рисунок выбранного голоса" onClick={randomize}>⤨ Рандом</button>
-          <button type="button" id="reset" title="Вернуть исходный рисунок выбранного голоса" onClick={reset}>↺ Сброс</button>
+    <section className="voice-bar" data-star-surface aria-label="Инструменты и действия">
+      <div className="voice-bar-actions">
+        <button type="button" id="random" title="Изменить рисунок выбранного голоса" onClick={randomize}>⤨ Рандом</button>
+        <button type="button" id="reset" title="Вернуть исходный рисунок выбранного голоса" onClick={reset}>↺ Сброс</button>
+        <div className="editor">
+          <label htmlFor="note">Нота шага</label>
+          <select id="note" value={pattern[voice][step] ?? ''} onChange={chooseNote}>
+            <option value="">Пауза</option>
+            {options.map(note => <option value={note} key={note}>{display(note)}</option>)}
+          </select>
         </div>
       </div>
-      <div className="scroll-grid" tabIndex={0} role="region" aria-label="Сетка секвенсора">
-        <div id="grid" className="step-grid">
-          {steps.map(index => <span className={'step-number' + (index % 4 === 0 ? ' downbeat' : '')} key={index}>{number(index + 1)}</span>)}
-          {voices.map((instrument, index) => (
-            <VoiceRow key={instrument.id} voice={instrument} index={index} notes={pattern[index]} mixer={mixer[index]}
-              view={view} selection={selection} setMix={setMix} selectVoice={next => setSelection({ voice: next, step })}
-              selectCell={chooseCell} />
-          ))}
-        </div>
-      </div>
-      <div className="editor">
-        <label htmlFor="note">Нота шага</label>
-        <select id="note" value={pattern[voice][step] ?? ''} onChange={chooseNote}>
-          <option value="">Пауза</option>
-          {options.map(note => <option value={note} key={note}>{display(note)}</option>)}
-        </select>
+      <div className="voice-bar-list">
+        {voices.map((instrument, index) => (
+          <button type="button" key={instrument.id}
+            className={'voice-chip' + (index === voice ? ' selected' : '')}
+            aria-pressed={index === voice}
+            onClick={() => setSelection({ voice: index, step })}>
+            {instrument.name}
+          </button>
+        ))}
       </div>
     </section>
   );
@@ -251,18 +288,22 @@ export function App() {
       <div className="shell">
         <main>
           <section className="intro" aria-labelledby="title">
-            <h1 id="title" data-star-surface>STAR<span>-</span>SYNTH<span className="version">2.0</span></h1>
-            <p data-star-surface>«Ночной маршрут» <span aria-hidden="true">/</span> 4 голоса · ре минор</p>
+            <h1 id="title" data-star-surface>STAR<span>-</span>SYNTH</h1>
           </section>
+
           <div className="deck">
             <section className="monitor" aria-label="Планета текущей композиции">
               <PlanetDisplay transport={transport} view={view} />
               <TransportControls transport={transport} view={view} />
             </section>
-            <Arrangement transport={transport} view={view} />
+
+            <div className="side">
+              <Arrangement transport={transport} view={view} />
+              <VoiceBar patterns={patterns} selection={selection} setSelection={setSelection}
+                setPattern={setPattern} view={view} setNotice={setNotice} />
+            </div>
           </div>
-          <Sequencer patterns={patterns} mixer={mixer} selection={selection} view={view}
-            setPattern={setPattern} setMix={setMix} setSelection={setSelection} setNotice={setNotice} />
+
           <footer className="shortcut" data-star-surface>
             <span>{['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'].map(key => (
               <Fragment key={key}><kbd>{key}</kbd>{' '}</Fragment>

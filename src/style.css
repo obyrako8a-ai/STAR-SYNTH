@@ -23,62 +23,54 @@ button { cursor: pointer; }
 .shell {
   position: relative; z-index: 1;
   width: min(1196px, calc(100% - 88px)); margin-inline: auto;
+  min-height: 100vh; display: flex; flex-direction: column;
 }
-.intro { padding: clamp(31px, 5.2vw, 72px) 0 29px; }
+.shell > main { flex: 1; display: flex; flex-direction: column; }
+.intro { padding: clamp(18px, 2.6vw, 34px) 0 16px; }
 .intro h1 {
-  width: fit-content; margin: 0 0 9px;
-  font-size: clamp(2.5rem, 7.3vw, 6.05rem);
+  width: fit-content; margin: 0;
+  font-size: clamp(1.4rem, 3.4vw, 2.5rem);
   font-weight: 850; line-height: 0.95; letter-spacing: -0.083em;
 }
 .intro h1 > span:first-child { color: #a4a4a4; }
-.version {
-  display: inline-block; vertical-align: top; margin: 4px 0 0 17px; padding: 5px 10px;
-  font: 600 clamp(0.73rem, 1.9vw, 1.25rem) var(--mono); letter-spacing: 0;
-  border: 1px solid var(--line); border-radius: 100px; color: var(--text); background: #ffffff10;
-}
-.intro p {
-  width: fit-content; margin: 14px 0 0; padding: 3px 6px 3px 0;
-  color: var(--dim); background: #0009; font-size: 0.96rem;
-}
-.intro p span { color: #858585; padding: 0 8px; }
 
-.deck { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(270px, 1fr); gap: 16px; }
-.transport, .arrangement, .sequencer {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: linear-gradient(155deg, #ffffff10, #ffffff03 58%, #ffffff08), var(--glass);
-  box-shadow: inset 0 1px #ffffff18, 0 14px 46px #0007;
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
-}
-.monitor { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.deck { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: 16px; align-items: stretch; flex: 1; }
+.side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* Левая колонка: планета и транспорт, всё выровнено по левому краю */
+.monitor { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 .planet-stage {
-  position: relative; display: grid; place-items: center;
-  min-height: clamp(205px, 23vw, 291px);
+  position: relative; display: grid; place-items: center; width: 100%;
+  flex: 1; min-height: clamp(360px, 46vw, 640px);
 }
 .planet-stage canvas {
-  display: block; width: min(100%, 660px); height: auto;
-  image-rendering: pixelated; pointer-events: none;
+  display: block; width: min(100%, 1200px); height: auto;
+  image-rendering: pixelated; pointer-events: none; margin-inline: auto;
 }
 .screen-bottom {
-  position: absolute; z-index: 1; left: 4px; right: 4px; bottom: 3px;
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 3px;
   display: flex; align-items: end; justify-content: space-between; gap: 10px;
+  width: min(100%, 1040px); margin-inline: auto;
   color: #fff; font: 650 0.78rem var(--mono); letter-spacing: 0.045em; text-shadow: 0 1px 5px #000;
 }
 .screen-bottom p { margin: 0; }
-#scene-title { font: 800 clamp(1.38rem, 3.2vw, 2.1rem)/1.1 system-ui, sans-serif; letter-spacing: -0.055em; }
+#scene-title { font: 800 clamp(1.5rem, 3.4vw, 2.3rem)/1.1 system-ui, sans-serif; letter-spacing: -0.055em; }
 #bar-label { white-space: nowrap; text-align: right; }
 
-.transport { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 16px; }
-.transport button, .tempo, .seq-actions button, .mode {
+/* Транспорт: та же ширина, что и подпись планеты, прижат к низу */
+.transport {
+  display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 16px;
+  width: min(100%, 1040px); margin-inline: auto; margin-top: auto;
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, #ffffff10, #ffffff03 58%, #ffffff08), var(--glass);
+  box-shadow: inset 0 1px #ffffff18, 0 14px 46px #0007;
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+}
+.transport button, .tempo {
   border: 1px solid var(--line); border-radius: 10px; background: #ffffff10;
   min-height: 39px; font-size: 0.83rem; font-weight: 650;
 }
-.transport button, .seq-actions button, .mode, .section-button, .cell, .mute {
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-.transport button:hover, .seq-actions button:hover, .mode:hover { border-color: #ffffff75; background-color: #ffffff23; }
+.transport button:hover { border-color: #ffffff75; background-color: #ffffff23; }
 .transport .play {
   display: flex; align-items: center; justify-content: center; gap: 9px;
   min-width: 113px; padding: 0 13px;
@@ -97,71 +89,83 @@ button { cursor: pointer; }
 .meter i.lit { background: #c9c9c9; }
 .meter i.lit:nth-last-child(-n+4) { background: #fff; }
 
-.arrangement { display: flex; flex-direction: column; padding: 13px; }
+/* Композиция — карта без плашки, заголовок и AUTO прижаты к карте */
+.arrangement { display: flex; flex-direction: column; gap: 4px; padding: 0; background: none; border: 0; box-shadow: none; flex: 1; }
+.arrangement .panel-heading { padding: 0 2px; margin-top: auto; }
 .panel-heading { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .panel-heading h2 { margin: 0; font-size: 1rem; font-weight: 720; letter-spacing: -0.022em; }
-.mode { padding: 0 11px; min-height: 30px; border-radius: 8px; color: var(--dim); font-size: 0.73rem; }
+.mode { padding: 0 11px; min-height: 30px; border-radius: 8px; color: var(--dim); font-size: 0.73rem; border: 1px solid var(--line); background: #ffffff10; font-weight: 650; }
 .mode[aria-pressed="true"] { border-color: #ffffff7c; color: var(--text); background: #ffffff20; }
-.sections { display: grid; flex: 1; gap: 4px; margin: 9px 0; }
-.section-button {
-  display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; align-items: center;
-  width: 100%; min-height: 34px; padding: 0 10px 0 8px;
-  border: 1px solid transparent; border-radius: 9px; text-align: left; background: #ffffff08;
-}
-.section-button:hover, .section-button.pending { border-color: #ffffff67; background-color: #ffffff13; }
-.section-button.pending { border-style: dashed; }
-.section-button.current { border-color: #ffffff65; background: #ffffff20; }
-.section-order, .section-length, .arrangement-footer { font: 0.78rem var(--mono); color: var(--dim); }
-.section-button strong { font-size: 0.9rem; font-weight: 650; }
-.section-button.current .section-order { color: #fff; }
-.arrangement-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 22px; }
+.arrangement-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 22px; padding: 0 2px; color: var(--dim); font: 0.78rem var(--mono); }
 #form-length { white-space: nowrap; }
 
-.sequencer { margin-top: 16px; }
-.seq-heading { padding: 14px 14px 9px; }
-.seq-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: end; }
-.seq-actions button { padding: 0 11px; min-height: 33px; }
-.scroll-grid { overflow: auto; overscroll-behavior-inline: contain; padding: 3px 14px 12px; }
-.step-grid {
-  display: grid; grid-template-columns: 170px repeat(16, minmax(31px, 1fr));
-  grid-auto-rows: minmax(32px, auto); gap: 5px; min-width: 746px; align-items: stretch;
-}
-.step-number { align-self: center; font: 600 0.73rem var(--mono); color: var(--quiet); text-align: center; }
-.step-number:first-child { grid-column-start: 2; }
-.step-number.downbeat { color: #eee; }
-.lane {
-  display: grid; align-items: center; grid-template-columns: minmax(69px, 1fr) 39px 24px;
-  padding: 2px 6px; gap: 5px;
-  border: 1px solid var(--line); border-radius: 8px; background: #ffffff09;
-}
-.lane.selected { border-color: #ffffff60; background: #ffffff15; }
-.voice-select, .mute { border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 0; }
-.voice-select { text-align: left; color: var(--dim); white-space: nowrap; font-size: 0.86rem; font-weight: 650; }
-.lane.selected .voice-select { color: #fff; }
+.solar-map { position: relative; display: grid; place-items: center; flex: 1; }
+.solar-map svg { display: block; width: 100%; height: auto; max-height: 320px; overflow: visible; }
 
-.voice-select:hover { color: #fff; }
-.lane input { width: 100%; margin: 0; accent-color: #e5e5e5; }
-.mute { font: 700 0.73rem var(--mono); color: var(--dim); background: #ffffff0f; min-height: 22px; }
-.mute:hover { border-color: #ffffff58; }
-.mute[aria-pressed="true"] { background: #e6e6e6; color: #111; }
-.cell {
-  min-width: 0; padding: 0; background: #ffffff0a; border: 1px solid var(--line);
-  border-radius: 6px; color: #bcbcbc; font: 700 0.73rem var(--mono);
+/* Без прямоугольной обводки фокуса у планет */
+.solar-planet { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.solar-planet:focus, .solar-planet:focus-visible { outline: none; }
+.solar-planet:not(.active) { cursor: default; pointer-events: none; }
+
+/* Состояния — масштабом, без рамок */
+.solar-planet.current .solar-scale { transform: scale(1.35); }
+.solar-planet.pending .solar-scale { transform: scale(1.18); }
+.solar-planet.active:hover .solar-scale { transform: scale(1.22); }
+.solar-scale { transform-box: fill-box; transform-origin: center; transition: transform 160ms ease; }
+
+.solar-label { fill: #d6d6d6; font: 600 7px var(--mono); letter-spacing: 0.02em; }
+.solar-planet.current .solar-label { fill: #ffffff; }
+
+@keyframes solar-bounce {
+  0%, 70%, 100% { transform: translateY(0); }
+  80% { transform: translateY(-6px); }
+  90% { transform: translateY(-2px); }
 }
-.cell.group-start { border-left-color: #ffffff55; }
-.cell.active { color: #101010; background: #ededed; border-color: #fff; }
-.cell:hover { border-color: #ffffff91; background-color: #ffffff1e; color: #fff; }
-.cell.active:hover { color: #101010; background-color: #cdcdcd; }
-.cell.cursor { outline: 1px solid #ffffffb0; outline-offset: 1px; }
-.cell.selected { outline: 2px solid #fff; outline-offset: -2px; }
-.cell.active.selected { outline-color: #555; }
-.editor {
-  min-height: 49px; display: flex; align-items: center; flex-wrap: wrap;
-  gap: 8px; padding: 7px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.82rem;
+.solar-planet.active .solar-body {
+  animation: solar-bounce 5s infinite;
+  animation-delay: calc(var(--order) * 1s);
 }
-.editor select { padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: #262626; }
+
+.solar-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.solar-planet.current .solar-halo { opacity: 1; animation: solar-pulse 1.6s ease-in-out infinite; }
+.solar-planet.pending .solar-halo { opacity: 0.7; }
+
+@keyframes solar-pulse {
+  0%, 100% { transform: scale(0.9); }
+  50% { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solar-planet.current .solar-halo { animation: none; }
+}
+
+/* Панель инструментов: выше, с промежутками, кнопки действий перед инструментами */
+.voice-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px 18px; padding: 14px 14px; margin-top: auto;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(155deg, #ffffff10, #ffffff03 58%, #ffffff08), var(--glass);
+  box-shadow: inset 0 1px #ffffff18, 0 14px 46px #0007;
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+}
+.voice-bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; order: 1; }
+.voice-bar-list { display: flex; flex-wrap: wrap; gap: 10px; order: 2; }
+.voice-chip, .voice-bar-actions button {
+  border: 1px solid var(--line); border-radius: 9px; background: #ffffff10;
+  min-height: 36px; padding: 0 13px; font-size: 0.83rem; font-weight: 650; color: var(--dim);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.voice-chip:hover, .voice-bar-actions button:hover { border-color: #ffffff75; background-color: #ffffff23; color: #fff; }
+.voice-chip.selected { border-color: #ffffff7c; color: #111; background: #fff; }
+.voice-bar .editor { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; color: var(--dim); font-size: 0.82rem; min-height: 0; }
+.voice-bar .editor select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #262626; min-height: 36px; }
+
 .shortcut {
-  width: fit-content; padding: 6px 8px; margin: 14px 0 20px;
+  width: fit-content; padding: 6px 8px; margin: 14px auto 20px;
   border-radius: 8px; background: #000a; color: var(--dim); font-size: 0.79rem;
 }
 kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: #ffffff0d; color: var(--text); font: 0.73rem var(--mono); }
@@ -170,19 +174,21 @@ kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; backg
 @media (max-width: 800px) {
   .shell { width: calc(100% - 32px); }
   .deck { grid-template-columns: minmax(0, 1fr); }
-  .intro { padding-bottom: 24px; }
-  .planet-stage { min-height: clamp(183px, 43vw, 291px); }
+  .intro { padding-bottom: 18px; }
+  .planet-stage { min-height: clamp(300px, 70vw, 560px); }
+  .solar-map svg { max-height: 280px; }
 }
 @media (max-width: 480px) {
   .shell { width: calc(100% - 24px); }
-  .intro h1 { font-size: clamp(2.24rem, 10.1vw, 3rem); }
-  .version { margin-left: 8px; margin-top: 1px; padding: 3px 5px; }
+  .intro h1 { font-size: clamp(1.3rem, 6.4vw, 1.9rem); }
   .screen-bottom { left: 2px; right: 2px; }
   .meter { gap: 2px; padding: 0 2px; }
   .transport .play { min-width: 85px; }
   .panel-heading h2 { font-size: 0.9rem; }
-  .seq-actions button { padding: 0 5px; font-size: 0.79rem; }
+  .voice-bar-actions button { padding: 0 6px; font-size: 0.79rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
+  .solar-planet.active .solar-body { animation: none; }
+  .solar-scale { transition: none; }
 }
